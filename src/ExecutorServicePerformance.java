@@ -4,28 +4,28 @@ import java.util.concurrent.*;
 public class ExecutorServicePerformance {
 
     public static void main(String[] args) {
-        simulateTaskProcessing();
+        processing();
     }
 
-    public static void simulateTaskProcessing() {
-        ExecutorService fixedPool = Executors.newFixedThreadPool(4);
-        ExecutorService cachedPool = Executors.newCachedThreadPool();
-        ExecutorService singlePool = Executors.newSingleThreadExecutor();
+    public static void processing() {
+        ExecutorService fixed = Executors.newFixedThreadPool(4);
+        ExecutorService cached = Executors.newCachedThreadPool();
+        ExecutorService single = Executors.newSingleThreadExecutor();
 
-        testPool("Fixed Thread Pool", fixedPool);
-        testPool("Cached Thread Pool", cachedPool);
-        testPool("Single Thread Pool", singlePool);
+        test("Fixed Thread Pool", fixed);
+        test("Cached Thread Pool", cached);
+        test("Single Thread Pool", single);
     }
 
-    private static void testPool(String name, ExecutorService executor) {
-        Random random = new Random();
-        long startTime = System.currentTimeMillis();
+    private static void test(String name, ExecutorService ex) {
+        Random r = new Random();
+        long start = System.currentTimeMillis();
 
         for (int i = 1; i <= 8; i++) {
             int taskId = i;
-            executor.submit(() -> {
+            ex.submit(() -> {
                 try {
-                    int sleep = 500 + random.nextInt(1500);
+                    int sleep = 500 + r.nextInt(1500);
                     System.out.printf("[%s] Task %d sleeping %d ms%n", name, taskId, sleep);
                     Thread.sleep(sleep);
                 } catch (InterruptedException e) {
@@ -35,17 +35,17 @@ public class ExecutorServicePerformance {
             });
         }
 
-        executor.shutdown();
+        ex.shutdown();
         try {
-            if (!executor.awaitTermination(10, TimeUnit.SECONDS)) {
-                executor.shutdownNow();
+            if (!ex.awaitTermination(10, TimeUnit.SECONDS)) {
+                ex.shutdownNow();
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             System.err.println("Termination interrupted: " + e.getMessage());
         }
 
-        long endTime = System.currentTimeMillis();
-        System.out.printf("%s completed in %d ms%n%n", name, (endTime - startTime));
+        long end = System.currentTimeMillis();
+        System.out.printf("%s completed in %d ms%n%n", name, (end - start));
     }
 }

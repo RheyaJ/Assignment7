@@ -2,18 +2,18 @@ import java.util.Arrays;
 import java.util.Random;
 
 class DataLoader extends Thread {
-    int[] data = new int[10];
+    int[] d = new int[10];
 
     @Override
     public void run() {
         System.out.println("DataLoader: Starting...");
         try {
             Random rand = new Random();
-            for (int i = 0; i < data.length; i++) {
-                data[i] = rand.nextInt(100) + 1;
+            for (int i = 0; i < d.length; i++) {
+                d[i] = rand.nextInt(100) + 1;
             }
             Thread.sleep(2000);
-            System.out.println("DataLoader: Completed. Data = " + Arrays.toString(data));
+            System.out.println("DataLoader: Completed. Data = " + Arrays.toString(d));
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
@@ -33,7 +33,7 @@ class DataProcessor extends Thread {
         System.out.println("DataProcessor: Waiting for loader...");
         try {
             loader.join();
-            processedData = Arrays.stream(loader.data).map(n -> n * 2).toArray();
+            processedData = Arrays.stream(loader.d).map(n -> n * 2).toArray();
             Thread.sleep(1000);
             System.out.println("DataProcessor: Completed. Processed Data = " + Arrays.toString(processedData));
         } catch (InterruptedException e) {

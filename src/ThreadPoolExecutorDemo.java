@@ -3,14 +3,14 @@ import java.util.concurrent.*;
 public class ThreadPoolExecutorDemo {
 
     public static void main(String[] args) {
-        ThreadPoolExecutor executor = new ThreadPoolExecutor(
+        ThreadPoolExecutor ex = new ThreadPoolExecutor(
                 2, 4, 60L, TimeUnit.SECONDS,
                 new LinkedBlockingQueue<Runnable>()
         );
 
         for (int i = 1; i <= 6; i++) {
             final int taskId = i;
-            executor.submit(() -> {
+            ex.submit(() -> {
                 System.out.println("Executing Task " + taskId + " on " + Thread.currentThread().getName());
                 try {
                     Thread.sleep(2000);
@@ -19,12 +19,12 @@ public class ThreadPoolExecutorDemo {
                 }
             });
 
-            System.out.println("After submitting Task " + taskId + ", Pool size: " + executor.getPoolSize());
+            System.out.println("After submitting Task " + taskId + ", Pool size: " + ex.getPoolSize());
         }
 
         new Thread(() -> {
-            while (!executor.isTerminated()) {
-                System.out.println("Active Threads: " + executor.getActiveCount());
+            while (!ex.isTerminated()) {
+                System.out.println("Active Threads: " + ex.getActiveCount());
                 try {
                     Thread.sleep(500);
                 } catch (InterruptedException e) {
@@ -33,6 +33,6 @@ public class ThreadPoolExecutorDemo {
             }
         }).start();
 
-        executor.shutdown();
+        ex.shutdown();
     }
 }
